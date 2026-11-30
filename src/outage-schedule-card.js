@@ -244,6 +244,38 @@ class OutageScheduleCard extends HTMLElement {
       });
       track.append(rect);
     }
+    const restorations = element("div", undefined, "restorations");
+    const laneEnds = [];
+    for (const [index, segment] of day.segments.entries()) {
+      if (segment.type !== "on" || day.segments[index - 1]?.type !== "off") {
+        continue;
+      }
+      const position = this.position(day, segment.start);
+      const available = laneEnds.findIndex((end) => position - end >= 180);
+      const lane = available < 0 ? laneEnds.length : available;
+      laneEnds[lane] = position;
+      const time = this.time.format(segment.start);
+      const label = element("span", time, "restoration");
+      label.setAttribute("role", "img");
+      label.setAttribute(
+        "aria-label",
+        `${this.labels.restoresAt} ${this.timeWithOffset.format(segment.start)}`,
+      );
+      label.title = label.getAttribute("aria-label");
+      label.style.setProperty("--position", `${position / 10}%`);
+      label.style.gridRow = String(lane + 1);
+      restorations.append(label);
+      track.append(
+        svg("line", {
+          x1: position,
+          x2: position,
+          y1: 0,
+          y2: 28,
+          class: "restoration-marker",
+          "aria-hidden": "true",
+        }),
+      );
+    }
     if (current) {
       const marker = svg("g", { "aria-hidden": "true" });
       for (const className of ["marker-halo", "marker"]) {
@@ -266,6 +298,7 @@ class OutageScheduleCard extends HTMLElement {
       axis.append(tick);
     }
     axis.append(element("span", "24:00"));
+    if (restorations.childElementCount) content.append(restorations);
     content.append(track, axis, detail);
     return content;
   }
