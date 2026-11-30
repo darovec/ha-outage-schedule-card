@@ -9,6 +9,17 @@
 Цільова версія першої збірки — Home Assistant Core 2026.11.3
 (Home Assistant OS 18.4, Supervisor 2026.11.0, Frontend 20261028.8).
 
+## Встановлення через Marketplace
+
+У Home Assistant відкрийте **Налаштування → Marketplace → Додати за посиланням**.
+Вкажіть `https://github.com/darovec/ha-outage-schedule-card` та виберіть тип
+**Панель**. Після встановлення оновіть сторінку та додайте картку за прикладом
+YAML нижче.
+
+Marketplace встановлює готовий файл `dist/outage-schedule-card.js` із гілки
+`main`. Після змін у вихідному коді додайте до того самого коміту оновлений файл,
+зібраний у Docker.
+
 ## Ручне встановлення
 
 1. Зберіть `dist/outage-schedule-card.js` за допомогою команд нижче або
