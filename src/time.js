@@ -15,13 +15,13 @@ export function daysAt(now, zone) {
   }));
 }
 
-export function timeTicks(date, zone) {
-  const day = Temporal.PlainDate.from(date);
-  return ["06:00", "12:00", "18:00"].map((label) => ({
-    label,
-    at: day.toZonedDateTime({ timeZone: zone, plainTime: label })
-      .epochMilliseconds,
-  }));
+export function hourlySlots({ start, end }) {
+  const hour = 3_600_000;
+  const slots = [];
+  for (let at = start; at < end; at += hour) {
+    slots.push({ start: at, end: Math.min(at + hour, end) });
+  }
+  return slots;
 }
 
 export function eventBoundary(value, zone) {

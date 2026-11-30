@@ -2,7 +2,7 @@ import { normalizeConfig } from "./config.js";
 import { buildDay, nextChange } from "./schedule.js";
 import { ScheduleController } from "./schedule-controller.js";
 import { styles } from "./styles.js";
-import { timeTicks } from "./time.js";
+import { hourlySlots } from "./time.js";
 import { formatDuration, localization } from "./translations.js";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -244,41 +244,26 @@ class OutageScheduleCard extends HTMLElement {
       });
       track.append(rect);
     }
-    const transitions = element("div", undefined, "transitions");
-    const laneEnds = [];
-    for (const [index, segment] of day.segments.entries()) {
-      const previous = day.segments[index - 1];
-      if (!previous || (previous.type === "off") === (segment.type === "off")) {
-        continue;
-      }
-      const description =
-        segment.type === "off"
-          ? this.labels.outageStartsAt
-          : segment.type === "on"
-            ? this.labels.restoresAt
-            : this.labels.outageEndsAt;
-      const position = this.position(day, segment.start);
-      const available = laneEnds.findIndex((end) => position - end >= 180);
-      const lane = available < 0 ? laneEnds.length : available;
-      laneEnds[lane] = position;
-      const time = this.time.format(segment.start);
-      const label = element("span", time, "transition-time");
-      label.setAttribute("role", "img");
-      label.setAttribute(
-        "aria-label",
-        `${description} ${this.timeWithOffset.format(segment.start)}`,
-      );
-      label.title = label.getAttribute("aria-label");
-      label.style.setProperty("--position", `${position / 10}%`);
-      label.style.gridRow = String(lane + 1);
-      transitions.append(label);
+    const hours = element("div", undefined, "hour-grid");
+    hours.setAttribute("aria-hidden", "true");
+    for (const slot of hourlySlots(day)) {
+      const start = this.time.format(slot.start);
+      const end = slot.end === day.end ? "24:00" : this.time.format(slot.end);
+      const compact = (time) =>
+        time.endsWith(":00") ? time.slice(0, -3) : time;
+      const hour = element("span", `${compact(start)}–${compact(end)}`, "hour");
+      hour.title = `${this.timeWithOffset.format(slot.start)}–${this.timeWithOffset.format(slot.end)}`;
+      hour.style.flexBasis = `${(this.position(day, slot.end) - this.position(day, slot.start)) / 10}%`;
+      hours.append(hour);
+      if (slot.start === day.start) continue;
+      const x = this.position(day, slot.start);
       track.append(
         svg("line", {
-          x1: position,
-          x2: position,
+          x1: x,
+          x2: x,
           y1: 0,
           y2: 28,
-          class: "transition-marker",
+          class: "hour-divider",
           "aria-hidden": "true",
         }),
       );
@@ -293,20 +278,9 @@ class OutageScheduleCard extends HTMLElement {
       track.append(marker);
       this.marker = marker;
     }
-    const axis = element("div", undefined, "axis");
-    axis.append(element("span", "00:00"));
-    for (const { label, at } of timeTicks(
-      day.date,
-      this.controller.range.zone,
-    )) {
-      if (at <= day.start || at >= day.end) continue;
-      const tick = element("span", label, "tick");
-      tick.style.left = `${this.position(day, at) / 10}%`;
-      axis.append(tick);
-    }
-    axis.append(element("span", "24:00"));
-    if (transitions.childElementCount) content.append(transitions);
-    content.append(track, axis, detail);
+    const timeline = element("div", undefined, "timeline");
+    timeline.append(hours, track);
+    content.append(timeline, detail);
     return content;
   }
 

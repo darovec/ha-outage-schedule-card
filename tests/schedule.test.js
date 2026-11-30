@@ -5,7 +5,7 @@ import {
   normalizeEvents,
   publicationState,
 } from "../src/schedule.js";
-import { daysAt } from "../src/time.js";
+import { daysAt, hourlySlots } from "../src/time.js";
 
 const hour = 3600000;
 const zone = "Europe/Kyiv";
@@ -132,4 +132,19 @@ describe("schedule", () => {
     expect(publicationState("waiting", mapping)).toBe("unpublished");
     expect(publicationState("emergency", mapping)).toBe("unknown");
   });
+});
+
+it("lays out each elapsed hour on regular and DST days", () => {
+  for (const [date, count] of [
+    ["2026-01-10", 24],
+    ["2026-03-29", 23],
+    ["2026-10-25", 25],
+  ]) {
+    const [day] = daysAt(Date.parse(`${date}T12:00:00Z`), zone);
+    const slots = hourlySlots(day);
+    expect(slots).toHaveLength(count);
+    expect(slots[0].start).toBe(day.start);
+    expect(slots.at(-1).end).toBe(day.end);
+    expect(slots.every((slot) => slot.end - slot.start === hour)).toBe(true);
+  }
 });
