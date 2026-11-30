@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose run --rm dev npm ci
+      - run: docker compose run --rm dev npm run lint
+      - run: docker compose run --rm dev npm run format:check
+      - run: docker compose run --rm dev npm test
+      - run: docker compose run --rm dev npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: outage-schedule-card
+          path: dist/outage-schedule-card.js
+          if-no-files-found: error

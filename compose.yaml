@@ -1,0 +1,11 @@
+services:
+  dev:
+    image: node:24-bookworm-slim
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - node_modules:/workspace/node_modules
+      - npm_cache:/root/.npm
+volumes:
+  node_modules:
+  npm_cache:
