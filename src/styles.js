@@ -29,8 +29,8 @@ export const styles = `
   .marker-halo, .marker { stroke-width: 4px; vector-effect: non-scaling-stroke; pointer-events: none; }
   .marker-halo { stroke: #fff; }
   .marker { stroke: #212121; stroke-width: 2px; }
-  .restorations { direction: ltr; display: grid; grid-template-columns: minmax(0, 1fr); margin-bottom: 3px; }
-  .restoration {
+  .transitions { direction: ltr; display: grid; grid-template-columns: minmax(0, 1fr); margin-bottom: 3px; }
+  .transition-time {
     grid-column: 1;
     justify-self: start;
     position: relative;
@@ -41,7 +41,7 @@ export const styles = `
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
-  .restoration-marker { stroke: var(--primary-text-color, #212121); stroke-width: 1px; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .transition-marker { stroke: var(--primary-text-color, #212121); stroke-width: 1px; vector-effect: non-scaling-stroke; pointer-events: none; }
   .axis { position: relative; direction: ltr; display: flex; justify-content: space-between; font-size: .8rem; }
   .tick { position: absolute; transform: translateX(-50%); }
   .detail { color: var(--secondary-text-color, #666); font-size: .875rem; }

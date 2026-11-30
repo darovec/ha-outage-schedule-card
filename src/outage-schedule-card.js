@@ -244,34 +244,41 @@ class OutageScheduleCard extends HTMLElement {
       });
       track.append(rect);
     }
-    const restorations = element("div", undefined, "restorations");
+    const transitions = element("div", undefined, "transitions");
     const laneEnds = [];
     for (const [index, segment] of day.segments.entries()) {
-      if (segment.type !== "on" || day.segments[index - 1]?.type !== "off") {
+      const previous = day.segments[index - 1];
+      if (!previous || (previous.type === "off") === (segment.type === "off")) {
         continue;
       }
+      const description =
+        segment.type === "off"
+          ? this.labels.outageStartsAt
+          : segment.type === "on"
+            ? this.labels.restoresAt
+            : this.labels.outageEndsAt;
       const position = this.position(day, segment.start);
       const available = laneEnds.findIndex((end) => position - end >= 180);
       const lane = available < 0 ? laneEnds.length : available;
       laneEnds[lane] = position;
       const time = this.time.format(segment.start);
-      const label = element("span", time, "restoration");
+      const label = element("span", time, "transition-time");
       label.setAttribute("role", "img");
       label.setAttribute(
         "aria-label",
-        `${this.labels.restoresAt} ${this.timeWithOffset.format(segment.start)}`,
+        `${description} ${this.timeWithOffset.format(segment.start)}`,
       );
       label.title = label.getAttribute("aria-label");
       label.style.setProperty("--position", `${position / 10}%`);
       label.style.gridRow = String(lane + 1);
-      restorations.append(label);
+      transitions.append(label);
       track.append(
         svg("line", {
           x1: position,
           x2: position,
           y1: 0,
           y2: 28,
-          class: "restoration-marker",
+          class: "transition-marker",
           "aria-hidden": "true",
         }),
       );
@@ -298,7 +305,7 @@ class OutageScheduleCard extends HTMLElement {
       axis.append(tick);
     }
     axis.append(element("span", "24:00"));
-    if (restorations.childElementCount) content.append(restorations);
+    if (transitions.childElementCount) content.append(transitions);
     content.append(track, axis, detail);
     return content;
   }
